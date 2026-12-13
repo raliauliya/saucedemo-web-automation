@@ -1,0 +1,40 @@
+name: Automated Web UI Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    types: [ closed ]
+    branches: [ "main" ]
+
+jobs:
+  web-ui-tests:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Chrome for Web UI Test
+        uses: browser-actions/setup-chrome@latest
+
+      - name: Run Web UI Automation Tests
+        run: |
+          chmod +x gradlew
+          ./gradlew test --continue
+
+      - name: Upload Web UI Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-ui-test-report
+          path: |
+            reports/
+            build/reports/
